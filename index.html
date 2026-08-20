@@ -1,17 +1,3446 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IRE Primary Healthcare EMR</title>
 
-    <title>IRE Primary Healthcare EMR</title>
+<style>
+*{box-sizing:border-box}
+body{
+    margin:0;
+    font-family:Arial,Helvetica,sans-serif;
+    background:#f4f7f9;
+    color:#17202a;
+}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
 
-    ...
+.login-page{
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+    background:linear-gradient(135deg,#075e54,#0b8f7c);
+}
+.login-card{
+    width:100%;
+    max-width:430px;
+    background:white;
+    padding:35px;
+    border-radius:18px;
+    box-shadow:0 20px 50px rgba(0,0,0,.2);
+}
+.logo-circle{
+    width:75px;
+    height:75px;
+    border-radius:50%;
+    background:#075e54;
+    color:white;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-weight:bold;
+    font-size:24px;
+    margin:0 auto 15px;
+}
+.login-card h1{text-align:center;margin:5px 0}
+.login-card p{text-align:center;color:#6b7280}
+.form-group{margin-bottom:15px}
+label{
+    display:block;
+    font-weight:600;
+    margin-bottom:6px;
+    font-size:14px;
+}
+input,select,textarea{
+    width:100%;
+    border:1px solid #d6dce1;
+    border-radius:8px;
+    padding:11px;
+    background:white;
+}
+textarea{min-height:90px;resize:vertical}
+.primary-btn{
+    background:#075e54;
+    color:white;
+    border:0;
+    border-radius:8px;
+    padding:11px 17px;
+}
+.primary-btn:hover{background:#064c44}
+.secondary-btn{
+    background:#eef2f4;
+    border:0;
+    border-radius:8px;
+    padding:11px 17px;
+}
+.danger-btn{
+    background:#dc3545;
+    color:white;
+    border:0;
+    border-radius:8px;
+    padding:10px 15px;
+}
+.warning-btn{
+    background:#f59e0b;
+    color:white;
+    border:0;
+    border-radius:8px;
+    padding:10px 15px;
+}
+
+.app{display:none;min-height:100vh}
+.sidebar{
+    width:245px;
+    background:#073b36;
+    color:white;
+    position:fixed;
+    top:0;
+    left:0;
+    bottom:0;
+    overflow-y:auto;
+    z-index:20;
+}
+.sidebar-header{
+    padding:22px 18px;
+    border-bottom:1px solid rgba(255,255,255,.12);
+}
+.sidebar-header h2{margin:0;font-size:19px}
+.sidebar-header small{opacity:.7}
+.nav{
+    padding:12px;
+}
+.nav button{
+    width:100%;
+    text-align:left;
+    padding:12px 14px;
+    margin:3px 0;
+    border:0;
+    border-radius:8px;
+    color:#dcefeb;
+    background:transparent;
+}
+.nav button:hover,.nav button.active{
+    background:#0b665d;
+    color:white;
+}
+.main{
+    margin-left:245px;
+    min-height:100vh;
+}
+.topbar{
+    background:white;
+    padding:15px 25px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    border-bottom:1px solid #e1e6e8;
+    position:sticky;
+    top:0;
+    z-index:10;
+}
+.user-info{font-size:14px}
+.content{padding:25px}
+.page-title{
+    margin:0 0 20px;
+    font-size:25px;
+}
+.cards{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:15px;
+    margin-bottom:25px;
+}
+.card{
+    background:white;
+    border-radius:12px;
+    padding:20px;
+    box-shadow:0 2px 8px rgba(0,0,0,.05);
+}
+.stat-card h3{
+    margin:0;
+    color:#6b7280;
+    font-size:13px;
+}
+.stat-card .number{
+    font-size:29px;
+    font-weight:bold;
+    margin-top:10px;
+    color:#075e54;
+}
+.panel{
+    background:white;
+    border-radius:12px;
+    padding:20px;
+    margin-bottom:20px;
+    box-shadow:0 2px 8px rgba(0,0,0,.05);
+}
+.panel-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:15px;
+}
+.panel-header h3{margin:0}
+.table-wrap{overflow-x:auto}
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+th,td{
+    padding:11px;
+    border-bottom:1px solid #edf0f2;
+    text-align:left;
+    font-size:14px;
+}
+th{background:#f7f9fa}
+.status{
+    display:inline-block;
+    padding:5px 9px;
+    border-radius:20px;
+    font-size:11px;
+    font-weight:bold;
+    white-space:nowrap;
+}
+.status.waiting{background:#fff3cd;color:#856404}
+.status.checked{background:#d1ecf1;color:#0c5460}
+.status.lab{background:#cfe2ff;color:#084298}
+.status.paid{background:#d1e7dd;color:#0f5132}
+.status.done{background:#d1e7dd;color:#0f5132}
+.status.pharmacy{background:#e2d9f3;color:#4b2e83}
+.status.completed{background:#198754;color:white}
+.status.cancelled{background:#f8d7da;color:#842029}
+
+.grid-2{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:20px;
+}
+.grid-3{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:15px;
+}
+.form-actions{
+    display:flex;
+    gap:10px;
+    margin-top:15px;
+    flex-wrap:wrap;
+}
+.alert{
+    padding:12px;
+    border-radius:8px;
+    margin-bottom:15px;
+}
+.alert-info{background:#cff4fc;color:#055160}
+.alert-success{background:#d1e7dd;color:#0f5132}
+.alert-danger{background:#f8d7da;color:#842029}
+.search-box{
+    display:flex;
+    gap:10px;
+    margin-bottom:15px;
+}
+.search-box input{flex:1}
+.badge{
+    display:inline-block;
+    padding:3px 8px;
+    border-radius:10px;
+    background:#e9ecef;
+    font-size:11px;
+}
+.modal{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.55);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    z-index:100;
+    padding:15px;
+}
+.modal.show{display:flex}
+.modal-content{
+    background:white;
+    width:100%;
+    max-width:850px;
+    max-height:90vh;
+    overflow-y:auto;
+    border-radius:14px;
+    padding:25px;
+}
+.modal-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:20px;
+}
+.close{
+    border:0;
+    background:#eee;
+    border-radius:50%;
+    width:35px;
+    height:35px;
+}
+.toast{
+    position:fixed;
+    right:20px;
+    bottom:20px;
+    background:#075e54;
+    color:white;
+    padding:14px 18px;
+    border-radius:8px;
+    display:none;
+    z-index:200;
+    max-width:350px;
+}
+.mobile-menu{display:none}
+
+.patient-header{
+    display:flex;
+    justify-content:space-between;
+    gap:15px;
+    align-items:flex-start;
+    margin-bottom:20px;
+}
+.patient-name{font-size:23px;font-weight:bold}
+.mrn{color:#075e54;font-weight:bold}
+.timeline{
+    border-left:3px solid #0b8f7c;
+    padding-left:20px;
+}
+.timeline-item{
+    position:relative;
+    margin-bottom:18px;
+}
+.timeline-item:before{
+    content:"";
+    position:absolute;
+    left:-29px;
+    top:2px;
+    width:12px;
+    height:12px;
+    border-radius:50%;
+    background:#0b8f7c;
+}
+.action-btn{
+    padding:7px 10px;
+    border:0;
+    border-radius:6px;
+    background:#e8f3f1;
+    color:#075e54;
+    font-size:12px;
+}
+.action-btn:hover{background:#d3e9e5}
+
+.login-demo{
+    margin-top:18px;
+    padding:12px;
+    background:#f3f5f6;
+    border-radius:8px;
+    font-size:12px;
+}
+
+@media(max-width:900px){
+    .sidebar{
+        transform:translateX(-100%);
+        transition:.25s;
+    }
+    .sidebar.open{transform:translateX(0)}
+    .main{margin-left:0}
+    .mobile-menu{
+        display:block;
+        border:0;
+        background:#075e54;
+        color:white;
+        border-radius:7px;
+        padding:8px 12px;
+    }
+    .cards{grid-template-columns:repeat(2,1fr)}
+    .grid-2,.grid-3{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+    .content{padding:15px}
+    .cards{grid-template-columns:1fr 1fr}
+    .topbar{padding:12px 15px}
+    .patient-header{display:block}
+}
+</style>
 </head>
 
 <body>
 
-    ...
+<!-- LOGIN -->
+<div id="loginPage" class="login-page">
+    <div class="login-card">
+        <div class="logo-circle">IRE</div>
+        <h1>IRE Primary Healthcare</h1>
+        <p>Electronic Medical Record System</p>
+
+        <div class="form-group">
+            <label>Username</label>
+            <input id="loginUsername" type="text" placeholder="Enter username">
+        </div>
+
+        <div class="form-group">
+            <label>Password</label>
+            <input id="loginPassword" type="password" placeholder="Enter password">
+        </div>
+
+        <button class="primary-btn" style="width:100%" onclick="login()">Login</button>
+
+        <div id="loginError" class="alert alert-danger hidden" style="margin-top:15px"></div>
+
+        <div class="login-demo">
+            <strong>Demo accounts</strong><br><br>
+            Admin: admin / admin123<br>
+            Reception: reception / 1234<br>
+            Nurse: nurse / 1234<br>
+            Doctor: doctor / 1234<br>
+            Laboratory: lab / 1234<br>
+            Cashier: cashier / 1234<br>
+            Pharmacy: pharmacy / 1234
+        </div>
+    </div>
+</div>
+
+<!-- APPLICATION -->
+<div id="app" class="app">
+
+    <aside id="sidebar" class="sidebar">
+        <div class="sidebar-header">
+            <h2>IRE PRIMARY HEALTHCARE</h2>
+            <small>EMR System</small>
+        </div>
+        <div class="nav" id="nav"></div>
+    </aside>
+
+    <main class="main">
+
+        <div class="topbar">
+            <button class="mobile-menu" onclick="toggleSidebar()">☰</button>
+
+            <div>
+                <strong id="pageHeading">Dashboard</strong>
+            </div>
+
+            <div class="user-info">
+                <span id="currentUser"></span>
+                <button class="secondary-btn" onclick="logout()">Logout</button>
+            </div>
+        </div>
+
+        <div class="content" id="content"></div>
+
+    </main>
+</div>
+
+<div id="modal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="modalTitle"></h3>
+            <button class="close" onclick="closeModal()">×</button>
+        </div>
+        <div id="modalBody"></div>
+    </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+
+/* ============================================================
+   IRE PRIMARY HEALTHCARE EMR
+   SINGLE FILE PROTOTYPE
+   ============================================================ */
+
+const STORAGE_KEY = "ire_phc_emr_data_v1";
+
+let currentUser = null;
+let currentPage = "dashboard";
+
+const users = [
+    {id:1,username:"admin",password:"admin123",name:"System Administrator",role:"admin"},
+    {id:2,username:"reception",password:"1234",name:"Reception Officer",role:"reception"},
+    {id:3,username:"nurse",password:"1234",name:"Staff Nurse",role:"nurse"},
+    {id:4,username:"doctor",password:"1234",name:"Medical Officer",role:"doctor"},
+    {id:5,username:"lab",password:"1234",name:"Laboratory Technician",role:"lab"},
+    {id:6,username:"cashier",password:"1234",name:"Cashier",role:"cashier"},
+    {id:7,username:"pharmacy",password:"1234",name:"Pharmacist",role:"pharmacy"}
+];
+
+const defaultTests = [
+    {id:1,name:"Malaria Parasite",code:"MP",price:2000},
+    {id:2,name:"PCV",code:"PCV",price:1500},
+    {id:3,name:"Urinalysis",code:"URINE",price:1500},
+    {id:4,name:"Widal Test",code:"WIDAL",price:2000},
+    {id:5,name:"Blood Glucose",code:"BG",price:1000},
+    {id:6,name:"Pregnancy Test",code:"PT",price:1500}
+];
+
+const defaultDrugs = [
+    {id:1,name:"Paracetamol 500mg",generic:"Paracetamol",strength:"500mg",form:"Tablet",price:500,stock:100,reorder:20,expiry:"2027-12-31",batch:"PAR001"},
+    {id:2,name:"Amoxicillin 500mg",generic:"Amoxicillin",strength:"500mg",form:"Capsule",price:2100,stock:50,reorder:10,expiry:"2027-10-30",batch:"AMX001"},
+    {id:3,name:"ORS",generic:"Oral Rehydration Salt",strength:"",form:"Sachet",price:200,stock:80,reorder:20,expiry:"2028-05-30",batch:"ORS001"},
+    {id:4,name:"Artemether/Lumefantrine",generic:"ACT",strength:"20/120mg",form:"Tablet",price:1500,stock:40,reorder:10,expiry:"2027-08-30",batch:"ACT001"}
+];
+
+function loadData(){
+    const saved = localStorage.getItem(STORAGE_KEY);
+
+    if(saved){
+        try{
+            return JSON.parse(saved);
+        }catch(e){}
+    }
+
+    const data = {
+        patients:[],
+        encounters:[],
+        vitals:[],
+        consultations:[],
+        labOrders:[],
+        labResults:[],
+        prescriptions:[],
+        prescriptionItems:[],
+        bills:[],
+        payments:[],
+        receipts:[],
+        drugs:JSON.parse(JSON.stringify(defaultDrugs)),
+        tests:JSON.parse(JSON.stringify(defaultTests)),
+        dispensing:[],
+        audit:[],
+        notifications:[]
+    };
+
+    saveData(data);
+    return data;
+}
+
+let db = loadData();
+
+function saveData(data=db){
+    localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
+}
+
+function id(prefix=""){
+    return prefix + Date.now() + Math.floor(Math.random()*1000);
+}
+
+function money(value){
+    return "₦" + Number(value||0).toLocaleString("en-NG",{minimumFractionDigits:2});
+}
+
+function today(){
+    return new Date().toISOString().slice(0,10);
+}
+
+function now(){
+    return new Date().toLocaleString("en-NG");
+}
+
+function escapeHTML(value){
+    if(value===undefined || value===null)return "";
+    return String(value)
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;")
+        .replaceAll("'","&#039;");
+}
+
+function toast(message){
+    const t=document.getElementById("toast");
+    t.textContent=message;
+    t.style.display="block";
+    setTimeout(()=>t.style.display="none",3000);
+}
+
+function logAction(action,description){
+    db.audit.push({
+        id:id("AUD"),
+        userId:currentUser?.id,
+        user:currentUser?.name,
+        role:currentUser?.role,
+        action,
+        description,
+        timestamp:now()
+    });
+    saveData();
+}
+
+function statusClass(status){
+    if(!status)return "waiting";
+
+    if(status.includes("PAID"))return "paid";
+    if(status.includes("DONE") || status==="COMPLETED")return "done";
+    if(status.includes("PHARMACY"))return "pharmacy";
+    if(status.includes("LAB"))return "lab";
+    if(status.includes("VITAL"))return "checked";
+
+    return "waiting";
+}
+
+function statusBadge(status){
+    return `<span class="status ${statusClass(status)}">${escapeHTML(status.replaceAll("_"," "))}</span>`;
+}
+
+function roleName(role){
+    const names={
+        admin:"Administrator",
+        reception:"Receptionist",
+        nurse:"Nurse",
+        doctor:"Doctor",
+        lab:"Laboratory",
+        cashier:"Cashier",
+        pharmacy:"Pharmacist"
+    };
+    return names[role]||role;
+}
+
+function getPatient(patientId){
+    return db.patients.find(p=>p.id===patientId);
+}
+
+function getEncounter(encounterId){
+    return db.encounters.find(e=>e.id===encounterId);
+}
+
+function getLatestEncounter(patientId){
+    const list=db.encounters.filter(e=>e.patientId===patientId);
+    return list.sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt))[0];
+}
+
+function ageFromDOB(dob){
+    if(!dob)return "";
+    const birth=new Date(dob);
+    const diff=Date.now()-birth.getTime();
+    return Math.floor(diff/(365.25*24*60*60*1000));
+}
+
+/* ============================================================
+   AUTHENTICATION
+   ============================================================ */
+
+function login(){
+    const username=document.getElementById("loginUsername").value.trim();
+    const password=document.getElementById("loginPassword").value;
+
+    const user=users.find(u=>u.username===username && u.password===password);
+
+    if(!user){
+        const error=document.getElementById("loginError");
+        error.textContent="Invalid username or password.";
+        error.classList.remove("hidden");
+        return;
+    }
+
+    currentUser=user;
+
+    localStorage.setItem("ire_current_user",JSON.stringify({
+        id:user.id,
+        username:user.username,
+        name:user.name,
+        role:user.role
+    }));
+
+    document.getElementById("loginPage").style.display="none";
+    document.getElementById("app").style.display="block";
+    document.getElementById("currentUser").innerHTML=
+        `${escapeHTML(user.name)} · ${escapeHTML(roleName(user.role))}`;
+
+    logAction("LOGIN","User logged into the system");
+
+    buildNavigation();
+    navigate("dashboard");
+}
+
+function logout(){
+    if(currentUser)logAction("LOGOUT","User logged out");
+    currentUser=null;
+    localStorage.removeItem("ire_current_user");
+    document.getElementById("app").style.display="none";
+    document.getElementById("loginPage").style.display="flex";
+}
+
+function checkSession(){
+    const saved=localStorage.getItem("ire_current_user");
+
+    if(saved){
+        try{
+            const savedUser=JSON.parse(saved);
+            const user=users.find(u=>u.id===savedUser.id);
+
+            if(user){
+                currentUser=user;
+                document.getElementById("loginPage").style.display="none";
+                document.getElementById("app").style.display="block";
+                document.getElementById("currentUser").innerHTML=
+                    `${escapeHTML(user.name)} · ${escapeHTML(roleName(user.role))}`;
+                buildNavigation();
+                navigate("dashboard");
+            }
+        }catch(e){}
+    }
+}
+
+/* ============================================================
+   NAVIGATION
+   ============================================================ */
+
+function buildNavigation(){
+
+    const nav=document.getElementById("nav");
+
+    const common=[
+        ["dashboard","📊 Dashboard"]
+    ];
+
+    const roleMenus={
+        admin:[
+            ["patients","👥 Patients"],
+            ["queue","📋 Queue"],
+            ["reports","📈 Reports"],
+            ["inventory","📦 Inventory"],
+            ["audit","📝 Audit Log"],
+            ["settings","⚙️ Settings"]
+        ],
+        reception:[
+            ["patients","👥 Patients"],
+            ["register","➕ Register Patient"],
+            ["queue","📋 Queue"]
+        ],
+        nurse:[
+            ["nurse","❤️ Nursing / Vitals"],
+            ["patients","👥 Patients"]
+        ],
+        doctor:[
+            ["doctor","🩺 Consultation"],
+            ["patients","👥 Patients"]
+        ],
+        lab:[
+            ["lab","🧪 Laboratory"]
+        ],
+        cashier:[
+            ["cashier","💰 Cashier"]
+        ],
+        pharmacy:[
+            ["pharmacy","💊 Pharmacy"],
+            ["inventory","📦 Inventory"]
+        ]
+    };
+
+    const menu=[...common,...(roleMenus[currentUser.role]||[])];
+
+    nav.innerHTML=menu.map(item=>`
+        <button onclick="navigate('${item[0]}')">${item[1]}</button>
+    `).join("");
+}
+
+function navigate(page){
+    currentPage=page;
+
+    document.querySelectorAll(".nav button").forEach(btn=>{
+        btn.classList.toggle("active",
+            btn.getAttribute("onclick")===`navigate('${page}')`
+        );
+    });
+
+    document.getElementById("pageHeading").textContent=
+        pageTitle(page);
+
+    if(window.innerWidth<900){
+        document.getElementById("sidebar").classList.remove("open");
+    }
+
+    const pages={
+        dashboard:renderDashboard,
+        patients:renderPatients,
+        register:renderRegister,
+        queue:renderQueue,
+        nurse:renderNurse,
+        doctor:renderDoctor,
+        lab:renderLab,
+        cashier:renderCashier,
+        pharmacy:renderPharmacy,
+        inventory:renderInventory,
+        reports:renderReports,
+        audit:renderAudit,
+        settings:renderSettings
+    };
+
+    const renderer=pages[page]||renderDashboard;
+    renderer();
+}
+
+function pageTitle(page){
+    const titles={
+        dashboard:"Dashboard",
+        patients:"Patients",
+        register:"Register Patient",
+        queue:"Patient Queue",
+        nurse:"Nursing & Vitals",
+        doctor:"Doctor Consultation",
+        lab:"Laboratory",
+        cashier:"Cashier",
+        pharmacy:"Pharmacy",
+        inventory:"Drug Inventory",
+        reports:"Reports",
+        audit:"Audit Log",
+        settings:"Settings"
+    };
+    return titles[page]||"Dashboard";
+}
+
+function toggleSidebar(){
+    document.getElementById("sidebar").classList.toggle("open");
+}
+
+/* ============================================================
+   DASHBOARD
+   ============================================================ */
+
+function renderDashboard(){
+
+    const totalPatients=db.patients.length;
+
+    const todayEncounters=db.encounters.filter(e=>
+        e.createdAt?.slice(0,10)===today()
+    );
+
+    const waitingVitals=db.encounters.filter(e=>
+        e.status==="WAITING_FOR_VITALS"
+    ).length;
+
+    const waitingDoctor=db.encounters.filter(e=>
+        e.status==="WAITING_FOR_CONSULTATION"
+    ).length;
+
+    const labCount=db.labOrders.filter(o=>
+        ["SENT_TO_LAB","AWAITING_LAB_PAYMENT","LAB_PAID","LAB_TEST_IN_PROGRESS"]
+        .includes(o.status)
+    ).length;
+
+    const pharmacyCount=db.prescriptions.filter(p=>
+        ["SENT_TO_PHARMACY","PHARMACY_BILLED","AWAITING_PHARMACY_PAYMENT","PHARMACY_PAID"]
+        .includes(p.status)
+    ).length;
+
+    const revenue=db.payments
+        .filter(p=>p.date?.slice(0,10)===today())
+        .reduce((sum,p)=>sum+Number(p.amount),0);
+
+    const html=`
+        <h1 class="page-title">Dashboard</h1>
+
+        <div class="cards">
+
+            <div class="card stat-card">
+                <h3>Total Patients</h3>
+                <div class="number">${totalPatients}</div>
+            </div>
+
+            <div class="card stat-card">
+                <h3>Today's Visits</h3>
+                <div class="number">${todayEncounters.length}</div>
+            </div>
+
+            <div class="card stat-card">
+                <h3>Waiting for Vitals</h3>
+                <div class="number">${waitingVitals}</div>
+            </div>
+
+            <div class="card stat-card">
+                <h3>Waiting for Doctor</h3>
+                <div class="number">${waitingDoctor}</div>
+            </div>
+
+            <div class="card stat-card">
+                <h3>Laboratory</h3>
+                <div class="number">${labCount}</div>
+            </div>
+
+            <div class="card stat-card">
+                <h3>Pharmacy</h3>
+                <div class="number">${pharmacyCount}</div>
+            </div>
+
+            <div class="card stat-card">
+                <h3>Today's Revenue</h3>
+                <div class="number">${money(revenue)}</div>
+            </div>
+
+            <div class="card stat-card">
+                <h3>Completed Visits</h3>
+                <div class="number">
+                    ${todayEncounters.filter(e=>e.status==="COMPLETED").length}
+                </div>
+            </div>
+
+        </div>
+
+        <div class="panel">
+            <div class="panel-header">
+                <h3>Current Patient Queue</h3>
+                <button class="secondary-btn" onclick="navigate('queue')">View Queue</button>
+            </div>
+
+            ${renderQueueTable(db.encounters.slice(-10).reverse())}
+        </div>
+    `;
+
+    document.getElementById("content").innerHTML=html;
+}
+
+/* ============================================================
+   PATIENT REGISTRATION
+   ============================================================ */
+
+function renderRegister(){
+
+    document.getElementById("content").innerHTML=`
+        <h1 class="page-title">Register New Patient</h1>
+
+        <div class="panel">
+
+            <div class="alert alert-info">
+                Register a patient only if the patient does not already exist.
+                Search the patient database first to avoid duplicates.
+            </div>
+
+            <form onsubmit="registerPatient(event)">
+
+                <div class="grid-3">
+
+                    <div class="form-group">
+                        <label>First Name *</label>
+                        <input id="firstName" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Middle Name</label>
+                        <input id="middleName">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Last Name *</label>
+                        <input id="lastName" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Date of Birth</label>
+                        <input id="dob" type="date">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Sex *</label>
+                        <select id="sex" required>
+                            <option value="">Select</option>
+                            <option>Male</option>
+                            <option>Female</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Phone</label>
+                        <input id="phone">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Occupation</label>
+                        <input id="occupation">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Marital Status</label>
+                        <select id="marital">
+                            <option value="">Select</option>
+                            <option>Single</option>
+                            <option>Married</option>
+                            <option>Divorced</option>
+                            <option>Widowed</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Blood Group</label>
+                        <select id="blood">
+                            <option value="">Unknown</option>
+                            <option>A+</option>
+                            <option>A-</option>
+                            <option>B+</option>
+                            <option>B-</option>
+                            <option>AB+</option>
+                            <option>AB-</option>
+                            <option>O+</option>
+                            <option>O-</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Genotype</label>
+                        <select id="genotype">
+                            <option value="">Unknown</option>
+                            <option>AA</option>
+                            <option>AS</option>
+                            <option>SS</option>
+                            <option>AC</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Next of Kin</label>
+                        <input id="nok">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Next of Kin Phone</label>
+                        <input id="nokPhone">
+                    </div>
+
+                </div>
+
+                <div class="form-group">
+                    <label>Address</label>
+                    <textarea id="address"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Allergies</label>
+                    <textarea id="allergies" placeholder="Enter known allergies or write None"></textarea>
+                </div>
+
+                <button class="primary-btn" type="submit">
+                    Register Patient
+                </button>
+
+            </form>
+        </div>
+    `;
+}
+
+function generateMRN(){
+    const number=db.patients.length+1;
+    return "PHC-"+String(number).padStart(6,"0");
+}
+
+function registerPatient(event){
+    event.preventDefault();
+
+    const firstName=document.getElementById("firstName").value.trim();
+    const middleName=document.getElementById("middleName").value.trim();
+    const lastName=document.getElementById("lastName").value.trim();
+    const phone=document.getElementById("phone").value.trim();
+
+    if(phone){
+        const existing=db.patients.find(p=>p.phone===phone);
+
+        if(existing){
+            alert("An existing patient with this phone number was found.\nMRN: "+existing.mrn);
+            return;
+        }
+    }
+
+    const patient={
+        id:id("PAT"),
+        mrn:generateMRN(),
+        firstName,
+        middleName,
+        lastName,
+        dob:document.getElementById("dob").value,
+        sex:document.getElementById("sex").value,
+        phone,
+        occupation:document.getElementById("occupation").value,
+        marital:document.getElementById("marital").value,
+        blood:document.getElementById("blood").value,
+        genotype:document.getElementById("genotype").value,
+        nok:document.getElementById("nok").value,
+        nokPhone:document.getElementById("nokPhone").value,
+        address:document.getElementById("address").value,
+        allergies:document.getElementById("allergies").value,
+        createdAt:new Date().toISOString()
+    };
+
+    db.patients.push(patient);
+    saveData();
+
+    logAction(
+        "PATIENT_REGISTRATION",
+        `Registered ${patient.firstName} ${patient.lastName} (${patient.mrn})`
+    );
+
+    alert(
+        "Patient successfully registered.\n\n"+
+        "MRN: "+patient.mrn
+    );
+
+    openBooking(patient.id);
+}
+
+/* ============================================================
+   PATIENTS
+   ============================================================ */
+
+function renderPatients(){
+
+    document.getElementById("content").innerHTML=`
+        <h1 class="page-title">Patient Records</h1>
+
+        <div class="panel">
+
+            <div class="search-box">
+                <input
+                    id="patientSearch"
+                    placeholder="Search by name, MRN or phone..."
+                    oninput="searchPatients()"
+                >
+                <button class="primary-btn" onclick="navigate('register')">
+                    + Register
+                </button>
+            </div>
+
+            <div id="patientResults">
+                ${patientTable(db.patients)}
+            </div>
+
+        </div>
+    `;
+}
+
+function searchPatients(){
+
+    const q=document.getElementById("patientSearch").value.toLowerCase();
+
+    const results=db.patients.filter(p=>
+        p.mrn.toLowerCase().includes(q) ||
+        `${p.firstName} ${p.middleName} ${p.lastName}`.toLowerCase().includes(q) ||
+        (p.phone||"").toLowerCase().includes(q)
+    );
+
+    document.getElementById("patientResults").innerHTML=patientTable(results);
+}
+
+function patientTable(list){
+
+    if(!list.length){
+        return `<div class="alert alert-info">No patients found.</div>`;
+    }
+
+    return `
+    <div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>MRN</th>
+                <th>Patient</th>
+                <th>Sex</th>
+                <th>Age</th>
+                <th>Phone</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            ${list.map(p=>`
+                <tr>
+                    <td><strong>${escapeHTML(p.mrn)}</strong></td>
+                    <td>${escapeHTML(p.firstName+" "+p.middleName+" "+p.lastName)}</td>
+                    <td>${escapeHTML(p.sex)}</td>
+                    <td>${ageFromDOB(p.dob)}</td>
+                    <td>${escapeHTML(p.phone)}</td>
+                    <td>
+                        <button class="action-btn" onclick="viewPatient('${p.id}')">
+                            View
+                        </button>
+                        <button class="action-btn" onclick="openBooking('${p.id}')">
+                            Book
+                        </button>
+                    </td>
+                </tr>
+            `).join("")}
+        </tbody>
+    </table>
+    </div>`;
+}
+
+/* ============================================================
+   PATIENT PROFILE
+   ============================================================ */
+
+function viewPatient(patientId){
+
+    const p=getPatient(patientId);
+    if(!p)return;
+
+    const encounters=db.encounters
+        .filter(e=>e.patientId===patientId)
+        .sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+
+    document.getElementById("modalTitle").textContent="Patient Profile";
+
+    document.getElementById("modalBody").innerHTML=`
+
+        <div class="patient-header">
+
+            <div>
+                <div class="patient-name">
+                    ${escapeHTML(p.firstName+" "+p.middleName+" "+p.lastName)}
+                </div>
+
+                <div class="mrn">${escapeHTML(p.mrn)}</div>
+
+                <p>
+                    ${escapeHTML(p.sex)} ·
+                    ${ageFromDOB(p.dob)} years ·
+                    ${escapeHTML(p.phone)}
+                </p>
+            </div>
+
+            <button class="primary-btn" onclick="openBooking('${p.id}')">
+                Book Visit
+            </button>
+
+        </div>
+
+        <div class="grid-3">
+
+            <div class="card">
+                <strong>Date of Birth</strong><br>
+                ${escapeHTML(p.dob)}
+            </div>
+
+            <div class="card">
+                <strong>Blood Group</strong><br>
+                ${escapeHTML(p.blood)}
+            </div>
+
+            <div class="card">
+                <strong>Genotype</strong><br>
+                ${escapeHTML(p.genotype)}
+            </div>
+
+        </div>
+
+        <div class="panel">
+
+            <h3>Demographics</h3>
+
+            <p><strong>Address:</strong> ${escapeHTML(p.address)}</p>
+            <p><strong>Next of Kin:</strong> ${escapeHTML(p.nok)}</p>
+            <p><strong>NOK Phone:</strong> ${escapeHTML(p.nokPhone)}</p>
+            <p><strong>Allergies:</strong> ${escapeHTML(p.allergies||"None documented")}</p>
+
+        </div>
+
+        <div class="panel">
+
+            <h3>Visit History</h3>
+
+            ${
+                encounters.length
+                ?
+                `<div class="timeline">
+                    ${encounters.map(e=>{
+
+                        const labs=db.labOrders.filter(l=>l.encounterId===e.id);
+                        const pres=db.prescriptions.filter(x=>x.encounterId===e.id);
+
+                        return `
+                        <div class="timeline-item">
+
+                            <strong>${escapeHTML(e.encounterNumber)}</strong>
+
+                            <br>
+
+                            ${new Date(e.createdAt).toLocaleString("en-NG")}
+
+                            <br><br>
+
+                            ${statusBadge(e.status)}
+
+                            <p>
+                                <button class="action-btn"
+                                    onclick="viewEncounter('${e.id}')">
+                                    Open Encounter
+                                </button>
+                            </p>
+
+                            ${labs.length?`<span class="badge">Lab: ${labs.length}</span>`:""}
+
+                            ${pres.length?`<span class="badge">Prescription</span>`:""}
+
+                        </div>
+                        `;
+                    }).join("")}
+                </div>`
+                :
+                `<p>No previous encounters.</p>`
+            }
+
+        </div>
+    `;
+
+    showModal();
+}
+
+/* ============================================================
+   BOOKING
+   ============================================================ */
+
+function openBooking(patientId){
+
+    const p=getPatient(patientId);
+
+    document.getElementById("modalTitle").textContent="Book Patient";
+
+    document.getElementById("modalBody").innerHTML=`
+
+        <div class="alert alert-info">
+            <strong>${escapeHTML(p.firstName+" "+p.lastName)}</strong><br>
+            MRN: ${escapeHTML(p.mrn)}
+        </div>
+
+        <form onsubmit="bookPatient(event,'${patientId}')">
+
+            <div class="form-group">
+                <label>Visit Type</label>
+                <select id="visitType">
+                    <option>Walk-in</option>
+                    <option>Appointment</option>
+                    <option>Follow-up</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Department</label>
+                <select id="department">
+                    <option>General Outpatient</option>
+                    <option>Antenatal</option>
+                    <option>Child Welfare</option>
+                    <option>Family Planning</option>
+                    <option>Immunization</option>
+                </select>
+            </div>
+
+            <button class="primary-btn" type="submit">
+                Book Patient
+            </button>
+
+        </form>
+    `;
+
+    showModal();
+}
+
+function bookPatient(event,patientId){
+
+    event.preventDefault();
+
+    const count=db.encounters.length+1;
+
+    const encounter={
+        id:id("ENC"),
+        encounterNumber:"ENC-"+String(count).padStart(6,"0"),
+        patientId,
+        visitType:document.getElementById("visitType").value,
+        department:document.getElementById("department").value,
+        status:"WAITING_FOR_VITALS",
+        createdAt:new Date().toISOString(),
+        updatedAt:new Date().toISOString(),
+        registeredBy:currentUser.name
+    };
+
+    db.encounters.push(encounter);
+
+    saveData();
+
+    logAction(
+        "BOOK_PATIENT",
+        `Booked patient ${getPatient(patientId).mrn}`
+    );
+
+    closeModal();
+
+    toast("Patient booked successfully.");
+
+    navigate("queue");
+}
+
+/* ============================================================
+   QUEUE
+   ============================================================ */
+
+function renderQueue(){
+
+    document.getElementById("content").innerHTML=`
+        <h1 class="page-title">Patient Queue</h1>
+
+        <div class="panel">
+
+            <div class="panel-header">
+                <h3>Today's Patient Queue</h3>
+
+                <button class="secondary-btn" onclick="navigate('register')">
+                    Register New Patient
+                </button>
+            </div>
+
+            ${renderQueueTable(
+                db.encounters
+                .slice()
+                .sort((a,b)=>new Date(a.createdAt)-new Date(b.createdAt))
+            )}
+
+        </div>
+    `;
+}
+
+function renderQueueTable(list){
+
+    if(!list.length){
+        return `<div class="alert alert-info">No patient encounters.</div>`;
+    }
+
+    return `
+    <div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Encounter</th>
+                <th>Patient</th>
+                <th>MRN</th>
+                <th>Time</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+        ${list.map(e=>{
+
+            const p=getPatient(e.patientId);
+
+            return `
+                <tr>
+
+                    <td>${escapeHTML(e.encounterNumber)}</td>
+
+                    <td>
+                        ${escapeHTML(p?.firstName+" "+p?.lastName)}
+                    </td>
+
+                    <td>${escapeHTML(p?.mrn)}</td>
+
+                    <td>${new Date(e.createdAt).toLocaleTimeString("en-NG")}</td>
+
+                    <td>${statusBadge(e.status)}</td>
+
+                    <td>
+                        <button class="action-btn"
+                            onclick="viewEncounter('${e.id}')">
+                            Open
+                        </button>
+                    </td>
+
+                </tr>
+            `;
+        }).join("")}
+
+        </tbody>
+    </table>
+    </div>`;
+}
+
+/* ============================================================
+   ENCOUNTER VIEW
+   ============================================================ */
+
+function viewEncounter(encounterId){
+
+    const e=getEncounter(encounterId);
+    const p=getPatient(e.patientId);
+
+    document.getElementById("modalTitle").textContent="Patient Encounter";
+
+    let action="";
+
+    if(currentUser.role==="nurse" &&
+        e.status==="WAITING_FOR_VITALS"){
+        action=`
+            <button class="primary-btn"
+                onclick="openVitals('${e.id}')">
+                Record Vitals
+            </button>`;
+    }
+
+    if(currentUser.role==="doctor" &&
+        ["WAITING_FOR_CONSULTATION","LAB_TEST_DONE","VITALS_CHECKED"].includes(e.status)){
+        action=`
+            <button class="primary-btn"
+                onclick="openConsultation('${e.id}')">
+                Open Consultation
+            </button>`;
+    }
+
+    if(currentUser.role==="lab" &&
+        ["SENT_TO_LAB","LAB_PAID","LAB_TEST_IN_PROGRESS"].includes(e.status)){
+        action=`
+            <button class="primary-btn"
+                onclick="openLabOrder('${e.id}')">
+                Open Laboratory
+            </button>`;
+    }
+
+    if(currentUser.role==="cashier"){
+        action=`
+            <button class="primary-btn"
+                onclick="navigate('cashier');closeModal()">
+                Open Cashier
+            </button>`;
+    }
+
+    if(currentUser.role==="pharmacy"){
+        action=`
+            <button class="primary-btn"
+                onclick="navigate('pharmacy');closeModal()">
+                Open Pharmacy
+            </button>`;
+    }
+
+    const vitals=db.vitals.filter(v=>v.encounterId===e.id).slice(-1)[0];
+    const consultation=db.consultations.filter(c=>c.encounterId===e.id).slice(-1)[0];
+
+    document.getElementById("modalBody").innerHTML=`
+
+        <div class="alert alert-info">
+
+            <strong>
+                ${escapeHTML(p.firstName+" "+p.lastName)}
+            </strong>
+
+            <br>
+
+            MRN: ${escapeHTML(p.mrn)}
+
+            <br><br>
+
+            ${statusBadge(e.status)}
+
+        </div>
+
+        <div class="panel">
+
+            <h3>Encounter Information</h3>
+
+            <p>
+                <strong>Encounter:</strong>
+                ${escapeHTML(e.encounterNumber)}
+            </p>
+
+            <p>
+                <strong>Visit type:</strong>
+                ${escapeHTML(e.visitType)}
+            </p>
+
+            <p>
+                <strong>Department:</strong>
+                ${escapeHTML(e.department)}
+            </p>
+
+        </div>
+
+        ${
+            vitals
+            ?
+            `<div class="panel">
+                <h3>Latest Vitals</h3>
+
+                <div class="grid-3">
+
+                    <div>
+                        <strong>BP</strong><br>
+                        ${escapeHTML(vitals.bp)}
+                    </div>
+
+                    <div>
+                        <strong>Pulse</strong><br>
+                        ${escapeHTML(vitals.pulse)}
+                    </div>
+
+                    <div>
+                        <strong>Temperature</strong><br>
+                        ${escapeHTML(vitals.temperature)}
+                    </div>
+
+                    <div>
+                        <strong>Respiratory Rate</strong><br>
+                        ${escapeHTML(vitals.rr)}
+                    </div>
+
+                    <div>
+                        <strong>SpO2</strong><br>
+                        ${escapeHTML(vitals.spo2)}
+                    </div>
+
+                    <div>
+                        <strong>Weight</strong><br>
+                        ${escapeHTML(vitals.weight)}
+                    </div>
+
+                </div>
+            </div>`
+            :""
+        }
+
+        ${
+            consultation
+            ?
+            `<div class="panel">
+                <h3>Consultation</h3>
+
+                <p>
+                    <strong>Complaint:</strong><br>
+                    ${escapeHTML(consultation.complaint)}
+                </p>
+
+                <p>
+                    <strong>Diagnosis:</strong><br>
+                    ${escapeHTML(consultation.diagnosis)}
+                </p>
+            </div>`
+            :""
+        }
+
+        <div class="form-actions">
+            ${action}
+        </div>
+    `;
+
+    showModal();
+}
+
+/* ============================================================
+   NURSING
+   ============================================================ */
+
+function renderNurse(){
+
+    const list=db.encounters.filter(e=>
+        ["WAITING_FOR_VITALS"].includes(e.status)
+    );
+
+    document.getElementById("content").innerHTML=`
+        <h1 class="page-title">Nursing / Vitals</h1>
+
+        <div class="panel">
+
+            <div class="panel-header">
+                <h3>Patients Waiting for Vitals</h3>
+                <span class="badge">${list.length} patient(s)</span>
+            </div>
+
+            ${renderQueueTable(list)}
+
+        </div>
+    `;
+}
+
+function openVitals(encounterId){
+
+    const e=getEncounter(encounterId);
+    const p=getPatient(e.patientId);
+
+    document.getElementById("modalTitle").textContent="Record Vitals";
+
+    document.getElementById("modalBody").innerHTML=`
+
+        <div class="alert alert-info">
+            <strong>${escapeHTML(p.firstName+" "+p.lastName)}</strong><br>
+            MRN: ${escapeHTML(p.mrn)}
+        </div>
+
+        <form onsubmit="saveVitals(event,'${encounterId}')">
+
+            <div class="grid-3">
+
+                <div class="form-group">
+                    <label>Blood Pressure</label>
+                    <input id="bp" placeholder="120/80">
+                </div>
+
+                <div class="form-group">
+                    <label>Pulse / min</label>
+                    <input id="pulse" type="number">
+                </div>
+
+                <div class="form-group">
+                    <label>Temperature °C</label>
+                    <input id="temperature" type="number" step="0.1">
+                </div>
+
+                <div class="form-group">
+                    <label>Respiratory Rate</label>
+                    <input id="rr" type="number">
+                </div>
+
+                <div class="form-group">
+                    <label>SpO2 %</label>
+                    <input id="spo2" type="number">
+                </div>
+
+                <div class="form-group">
+                    <label>Weight kg</label>
+                    <input id="weight" type="number" step="0.1">
+                </div>
+
+                <div class="form-group">
+                    <label>Height cm</label>
+                    <input id="height" type="number" step="0.1">
+                </div>
+
+                <div class="form-group">
+                    <label>Blood Glucose</label>
+                    <input id="glucose" type="number" step="0.1">
+                </div>
+
+                <div class="form-group">
+                    <label>MUAC cm</label>
+                    <input id="muac" type="number" step="0.1">
+                </div>
+
+            </div>
+
+            <div class="form-group">
+                <label>Pain Score (0–10)</label>
+                <input id="pain" type="number" min="0" max="10">
+            </div>
+
+            <div class="form-group">
+                <label>Nursing Notes</label>
+                <textarea id="nursingNotes"></textarea>
+            </div>
+
+            <button class="primary-btn" type="submit">
+                Save Vitals
+            </button>
+
+        </form>
+    `;
+
+    showModal();
+}
+
+function saveVitals(event,encounterId){
+
+    event.preventDefault();
+
+    const weight=Number(document.getElementById("weight").value);
+    const height=Number(document.getElementById("height").value);
+
+    let bmi="";
+
+    if(weight>0 && height>0){
+        const meters=height/100;
+        bmi=(weight/(meters*meters)).toFixed(1);
+    }
+
+    const record={
+        id:id("VIT"),
+        encounterId,
+        bp:document.getElementById("bp").value,
+        pulse:document.getElementById("pulse").value,
+        temperature:document.getElementById("temperature").value,
+        rr:document.getElementById("rr").value,
+        spo2:document.getElementById("spo2").value,
+        weight,
+        height,
+        bmi,
+        glucose:document.getElementById("glucose").value,
+        muac:document.getElementById("muac").value,
+        pain:document.getElementById("pain").value,
+        notes:document.getElementById("nursingNotes").value,
+        nurse:currentUser.name,
+        createdAt:new Date().toISOString()
+    };
+
+    db.vitals.push(record);
+
+    const e=getEncounter(encounterId);
+
+    e.status="WAITING_FOR_CONSULTATION";
+    e.updatedAt=new Date().toISOString();
+
+    saveData();
+
+    logAction(
+        "VITALS",
+        `Vitals recorded for ${getPatient(e.patientId).mrn}`
+    );
+
+    closeModal();
+
+    toast("Vitals saved. Patient is now waiting for consultation.");
+
+    renderNurse();
+}
+
+/* ============================================================
+   DOCTOR
+   ============================================================ */
+
+function renderDoctor(){
+
+    const list=db.encounters.filter(e=>
+        ["WAITING_FOR_CONSULTATION","LAB_TEST_DONE"].includes(e.status)
+    );
+
+    document.getElementById("content").innerHTML=`
+        <h1 class="page-title">Doctor Consultation</h1>
+
+        <div class="panel">
+
+            <div class="panel-header">
+                <h3>Patients Ready for Consultation</h3>
+            </div>
+
+            ${renderQueueTable(list)}
+
+        </div>
+    `;
+}
+
+function openConsultation(encounterId){
+
+    const e=getEncounter(encounterId);
+    const p=getPatient(e.patientId);
+
+    const vitals=db.vitals.filter(v=>v.encounterId===e.id).slice(-1)[0];
+
+    document.getElementById("modalTitle").textContent="Doctor Consultation";
+
+    document.getElementById("modalBody").innerHTML=`
+
+        <div class="alert alert-info">
+
+            <strong>${escapeHTML(p.firstName+" "+p.lastName)}</strong>
+
+            <br>
+
+            MRN: ${escapeHTML(p.mrn)}
+
+            <br><br>
+
+            Allergies:
+            <strong>${escapeHTML(p.allergies||"None documented")}</strong>
+
+        </div>
+
+        ${
+            vitals
+            ?
+            `<div class="panel">
+                <h3>Vitals</h3>
+
+                BP: ${escapeHTML(vitals.bp)} |
+                Pulse: ${escapeHTML(vitals.pulse)} |
+                Temp: ${escapeHTML(vitals.temperature)} °C |
+                SpO2: ${escapeHTML(vitals.spo2)}% |
+                Weight: ${escapeHTML(vitals.weight)} kg
+            </div>`
+            :""
+        }
+
+        <form onsubmit="saveConsultation(event,'${encounterId}')">
+
+            <div class="form-group">
+                <label>Chief Complaint *</label>
+                <textarea id="complaint" required></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>History of Presenting Complaint</label>
+                <textarea id="history"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Examination</label>
+                <textarea id="examination"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Assessment</label>
+                <textarea id="assessment"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Diagnosis *</label>
+                <textarea id="diagnosis" required></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Treatment Plan</label>
+                <textarea id="treatment"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Follow-up</label>
+                <input id="followup" type="date">
+            </div>
+
+            <h3>Laboratory Tests</h3>
+
+            <div class="grid-3">
+
+                ${db.tests.map(t=>`
+                    <label style="font-weight:normal">
+                        <input
+                            type="checkbox"
+                            class="lab-check"
+                            value="${t.id}"
+                        >
+                        ${escapeHTML(t.name)}
+                        (${money(t.price)})
+                    </label>
+                `).join("")}
+
+            </div>
+
+            <br>
+
+            <h3>Prescription</h3>
+
+            <div class="alert alert-info">
+                Select medications below if medication is required.
+            </div>
+
+            <div id="prescriptionRows"></div>
+
+            <button type="button"
+                class="secondary-btn"
+                onclick="addPrescriptionRow()">
+                + Add Drug
+            </button>
+
+            <div class="form-actions">
+
+                <button class="primary-btn" type="submit">
+                    Complete Consultation
+                </button>
+
+            </div>
+
+        </form>
+    `;
+
+    addPrescriptionRow();
+
+    showModal();
+}
+
+function addPrescriptionRow(){
+
+    const container=document.getElementById("prescriptionRows");
+
+    if(!container)return;
+
+    const div=document.createElement("div");
+
+    div.className="grid-3";
+
+    div.style.marginBottom="10px";
+
+    div.innerHTML=`
+
+        <div>
+            <label>Drug</label>
+            <select class="prescription-drug">
+                <option value="">Select drug</option>
+                ${db.drugs.map(d=>`
+                    <option value="${d.id}">
+                        ${escapeHTML(d.name)} — ${money(d.price)}
+                    </option>
+                `).join("")}
+            </select>
+        </div>
+
+        <div>
+            <label>Dosage / Frequency</label>
+            <input class="prescription-dose"
+                placeholder="1 tablet twice daily">
+        </div>
+
+        <div>
+            <label>Quantity</label>
+            <input class="prescription-qty" type="number" min="1">
+        </div>
+    `;
+
+    container.appendChild(div);
+}
+
+function saveConsultation(event,encounterId){
+
+    event.preventDefault();
+
+    const e=getEncounter(encounterId);
+
+    const consultation={
+        id:id("CON"),
+        encounterId,
+        doctor:currentUser.name,
+        complaint:document.getElementById("complaint").value,
+        history:document.getElementById("history").value,
+        examination:document.getElementById("examination").value,
+        assessment:document.getElementById("assessment").value,
+        diagnosis:document.getElementById("diagnosis").value,
+        treatment:document.getElementById("treatment").value,
+        followup:document.getElementById("followup").value,
+        createdAt:new Date().toISOString()
+    };
+
+    db.consultations.push(consultation);
+
+    const selectedTests=[
+        ...document.querySelectorAll(".lab-check:checked")
+    ].map(x=>Number(x.value));
+
+    if(selectedTests.length){
+
+        const items=selectedTests.map(testId=>{
+            const test=db.tests.find(t=>t.id===testId);
+
+            return {
+                id:id("LABI"),
+                testId,
+                testName:test.name,
+                price:test.price,
+                result:"",
+                status:"AWAITING_PAYMENT"
+            };
+        });
+
+        const total=items.reduce((s,x)=>s+Number(x.price),0);
+
+        db.labOrders.push({
+            id:id("LAB"),
+            encounterId,
+            doctor:currentUser.name,
+            items,
+            total,
+            amountPaid:0,
+            balance:total,
+            status:"AWAITING_LAB_PAYMENT",
+            createdAt:new Date().toISOString()
+        });
+
+        e.status="AWAITING_LAB_PAYMENT";
+
+    }else{
+
+        e.status="CONSULTATION_DONE";
+    }
+
+    const rows=[...document.querySelectorAll("#prescriptionRows > div")];
+
+    const prescriptionItems=[];
+
+    rows.forEach(row=>{
+
+        const drugId=Number(
+            row.querySelector(".prescription-drug").value
+        );
+
+        const dose=row.querySelector(".prescription-dose").value;
+        const qty=Number(row.querySelector(".prescription-qty").value);
+
+        if(drugId && qty>0){
+
+            const drug=db.drugs.find(d=>d.id===drugId);
+
+            prescriptionItems.push({
+                id:id("PRI"),
+                drugId,
+                drugName:drug.name,
+                dosage:dose,
+                quantity:qty,
+                price:drug.price
+            });
+        }
+    });
+
+    if(prescriptionItems.length){
+
+        const prescription={
+            id:id("RX"),
+            encounterId,
+            doctor:currentUser.name,
+            items:prescriptionItems,
+            status:"SENT_TO_PHARMACY",
+            createdAt:new Date().toISOString()
+        };
+
+        db.prescriptions.push(prescription);
+
+        e.status="SENT_TO_PHARMACY";
+    }
+
+    e.updatedAt=new Date().toISOString();
+
+    saveData();
+
+    logAction(
+        "CONSULTATION",
+        `Consultation completed for ${getPatient(e.patientId).mrn}`
+    );
+
+    closeModal();
+
+    toast("Consultation saved.");
+
+    renderDoctor();
+}
+
+/* ============================================================
+   LABORATORY
+   ============================================================ */
+
+function renderLab(){
+
+    const orders=db.labOrders;
+
+    document.getElementById("content").innerHTML=`
+
+        <h1 class="page-title">Laboratory</h1>
+
+        <div class="cards">
+
+            <div class="card stat-card">
+                <h3>Awaiting Payment</h3>
+                <div class="number">
+                    ${orders.filter(o=>o.status==="AWAITING_LAB_PAYMENT").length}
+                </div>
+            </div>
+
+            <div class="card stat-card">
+                <h3>Paid</h3>
+                <div class="number">
+                    ${orders.filter(o=>o.status==="LAB_PAID").length}
+                </div>
+            </div>
+
+            <div class="card stat-card">
+                <h3>Completed</h3>
+                <div class="number">
+                    ${orders.filter(o=>o.status==="LAB_TEST_DONE").length}
+                </div>
+            </div>
+
+        </div>
+
+        <div class="panel">
+
+            <div class="table-wrap">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Patient</th>
+                            <th>Tests</th>
+                            <th>Total</th>
+                            <th>Paid</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                    ${orders.map(o=>{
+
+                        const e=getEncounter(o.encounterId);
+                        const p=getPatient(e?.patientId);
+
+                        return `
+                            <tr>
+
+                                <td>
+                                    ${escapeHTML(p?.firstName+" "+p?.lastName)}
+                                    <br>
+                                    <small>${escapeHTML(p?.mrn)}</small>
+                                </td>
+
+                                <td>
+                                    ${o.items.map(i=>escapeHTML(i.testName)).join(", ")}
+                                </td>
+
+                                <td>${money(o.total)}</td>
+
+                                <td>${money(o.amountPaid)}</td>
+
+                                <td>${statusBadge(o.status)}</td>
+
+                                <td>
+                                    <button class="action-btn"
+                                        onclick="openLabOrder('${o.encounterId}')">
+                                        Open
+                                    </button>
+                                </td>
+
+                            </tr>
+                        `;
+
+                    }).join("")}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+    `;
+}
+
+function openLabOrder(encounterId){
+
+    const order=db.labOrders.find(o=>o.encounterId===encounterId);
+
+    if(!order){
+        alert("No laboratory order found.");
+        return;
+    }
+
+    const e=getEncounter(encounterId);
+    const p=getPatient(e.patientId);
+
+    document.getElementById("modalTitle").textContent="Laboratory Order";
+
+    const canEnterResults=
+        currentUser.role==="lab" &&
+        ["LAB_PAID","LAB_TEST_IN_PROGRESS"].includes(order.status);
+
+    document.getElementById("modalBody").innerHTML=`
+
+        <div class="alert alert-info">
+
+            <strong>${escapeHTML(p.firstName+" "+p.lastName)}</strong>
+
+            <br>
+
+            MRN: ${escapeHTML(p.mrn)}
+
+        </div>
+
+        <div class="panel">
+
+            <h3>Requested Tests</h3>
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Test</th>
+                        <th>Price</th>
+                        <th>Result</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                ${order.items.map((item,index)=>`
+
+                    <tr>
+
+                        <td>${escapeHTML(item.testName)}</td>
+
+                        <td>${money(item.price)}</td>
+
+                        <td>
+
+                        ${
+                            canEnterResults
+                            ?
+                            `<input
+                                id="labResult_${index}"
+                                value="${escapeHTML(item.result||"")}"
+                                placeholder="Enter result"
+                            >`
+                            :
+                            escapeHTML(item.result||"Pending")
+                        }
+
+                        </td>
+
+                    </tr>
+
+                `).join("")}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="panel">
+
+            <strong>Total:</strong> ${money(order.total)}
+
+            <br>
+
+            <strong>Paid:</strong> ${money(order.amountPaid)}
+
+            <br>
+
+            <strong>Balance:</strong> ${money(order.balance)}
+
+            <br><br>
+
+            ${statusBadge(order.status)}
+
+        </div>
+
+        ${
+            canEnterResults
+            ?
+            `<button class="primary-btn"
+                onclick="saveLabResults('${order.id}')">
+                Save Laboratory Results
+            </button>`
+            :
+            ""
+        }
+
+    `;
+
+    showModal();
+}
+
+function saveLabResults(orderId){
+
+    const order=db.labOrders.find(o=>o.id===orderId);
+
+    order.items.forEach((item,index)=>{
+
+        const input=document.getElementById("labResult_"+index);
+
+        if(input){
+            item.result=input.value;
+        }
+
+    });
+
+    order.status="LAB_TEST_DONE";
+    order.completedAt=new Date().toISOString();
+
+    const e=getEncounter(order.encounterId);
+
+    e.status="LAB_TEST_DONE";
+    e.updatedAt=new Date().toISOString();
+
+    saveData();
+
+    logAction(
+        "LAB_RESULT",
+        `Laboratory results completed for ${getPatient(e.patientId).mrn}`
+    );
+
+    closeModal();
+
+    toast("Laboratory results saved.");
+
+    renderLab();
+}
+
+/* ============================================================
+   CASHIER
+   ============================================================ */
+
+function renderCashier(){
+
+    const labBills=db.labOrders.filter(o=>
+        o.balance>0
+    );
+
+    const pharmacyBills=db.bills.filter(b=>
+        b.balance>0
+    );
+
+    const todayPayments=db.payments.filter(p=>
+        p.date?.slice(0,10)===today()
+    );
+
+    const cash=todayPayments
+        .filter(p=>p.method==="Cash")
+        .reduce((s,p)=>s+Number(p.amount),0);
+
+    const transfer=todayPayments
+        .filter(p=>p.method==="Transfer")
+        .reduce((s,p)=>s+Number(p.amount),0);
+
+    document.getElementById("content").innerHTML=`
+
+        <h1 class="page-title">Cashier</h1>
+
+        <div class="cards">
+
+            <div class="card stat-card">
+                <h3>Today's Cash</h3>
+                <div class="number">${money(cash)}</div>
+            </div>
+
+            <div class="card stat-card">
+                <h3>Today's Transfer</h3>
+                <div class="number">${money(transfer)}</div>
+            </div>
+
+            <div class="card stat-card">
+                <h3>Total Today</h3>
+                <div class="number">${money(cash+transfer)}</div>
+            </div>
+
+            <div class="card stat-card">
+                <h3>Outstanding Bills</h3>
+                <div class="number">
+                    ${labBills.length+pharmacyBills.length}
+                </div>
+            </div>
+
+        </div>
+
+        <div class="panel">
+
+            <h3>Laboratory Bills</h3>
+
+            ${labBills.length?`
+            <div class="table-wrap">
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Patient</th>
+                        <th>Total</th>
+                        <th>Paid</th>
+                        <th>Balance</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                ${labBills.map(o=>{
+
+                    const e=getEncounter(o.encounterId);
+                    const p=getPatient(e.patientId);
+
+                    return `
+                    <tr>
+
+                        <td>${escapeHTML(p.firstName+" "+p.lastName)}</td>
+
+                        <td>${money(o.total)}</td>
+
+                        <td>${money(o.amountPaid)}</td>
+
+                        <td>${money(o.balance)}</td>
+
+                        <td>
+                            <button class="action-btn"
+                                onclick="openPayment('lab','${o.id}')">
+                                Receive Payment
+                            </button>
+                        </td>
+
+                    </tr>`;
+                }).join("")}
+
+                </tbody>
+
+            </table>
+            </div>
+            `:`<p>No outstanding laboratory bills.</p>`}
+
+        </div>
+
+        <div class="panel">
+
+            <h3>Pharmacy Bills</h3>
+
+            ${pharmacyBills.length?`
+            <div class="table-wrap">
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Patient</th>
+                        <th>Total</th>
+                        <th>Paid</th>
+                        <th>Balance</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                ${pharmacyBills.map(b=>{
+
+                    const e=getEncounter(b.encounterId);
+                    const p=getPatient(e.patientId);
+
+                    return `
+                    <tr>
+
+                        <td>${escapeHTML(p.firstName+" "+p.lastName)}</td>
+
+                        <td>${money(b.total)}</td>
+
+                        <td>${money(b.amountPaid)}</td>
+
+                        <td>${money(b.balance)}</td>
+
+                        <td>
+                            <button class="action-btn"
+                                onclick="openPayment('pharmacy','${b.id}')">
+                                Receive Payment
+                            </button>
+                        </td>
+
+                    </tr>`;
+                }).join("")}
+
+                </tbody>
+
+            </table>
+            </div>
+            `:`<p>No outstanding pharmacy bills.</p>`}
+
+        </div>
+    `;
+}
+
+function openPayment(type,billId){
+
+    let bill;
+    let patient;
+
+    if(type==="lab"){
+
+        bill=db.labOrders.find(o=>o.id===billId);
+
+        const e=getEncounter(bill.encounterId);
+        patient=getPatient(e.patientId);
+
+    }else{
+
+        bill=db.bills.find(b=>b.id===billId);
+
+        const e=getEncounter(bill.encounterId);
+        patient=getPatient(e.patientId);
+    }
+
+    document.getElementById("modalTitle").textContent="Receive Payment";
+
+    document.getElementById("modalBody").innerHTML=`
+
+        <div class="alert alert-info">
+
+            <strong>${escapeHTML(patient.firstName+" "+patient.lastName)}</strong>
+
+            <br>
+
+            MRN: ${escapeHTML(patient.mrn)}
+
+        </div>
+
+        <div class="panel">
+
+            <strong>Total:</strong> ${money(bill.total)}
+
+            <br>
+
+            <strong>Already paid:</strong> ${money(bill.amountPaid)}
+
+            <br>
+
+            <strong>Balance:</strong> ${money(bill.balance)}
+
+        </div>
+
+        <form onsubmit="receivePayment(event,'${type}','${billId}')">
+
+            <div class="form-group">
+
+                <label>Payment Method</label>
+
+                <select id="paymentMethod">
+
+                    <option>Cash</option>
+                    <option>Transfer</option>
+
+                </select>
+
+            </div>
+
+            <div class="form-group">
+
+                <label>Amount Received</label>
+
+                <input
+                    id="paymentAmount"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    max="${bill.balance}"
+                    required
+                >
+
+            </div>
+
+            <button class="primary-btn" type="submit">
+                Confirm Payment
+            </button>
+
+        </form>
+    `;
+
+    showModal();
+}
+
+function receivePayment(event,type,billId){
+
+    event.preventDefault();
+
+    const amount=Number(document.getElementById("paymentAmount").value);
+    const method=document.getElementById("paymentMethod").value;
+
+    let bill;
+
+    if(type==="lab"){
+        bill=db.labOrders.find(o=>o.id===billId);
+    }else{
+        bill=db.bills.find(b=>b.id===billId);
+    }
+
+    if(amount<=0){
+        alert("Enter a valid payment amount.");
+        return;
+    }
+
+    if(amount>bill.balance){
+        alert("Payment cannot be greater than the outstanding balance.");
+        return;
+    }
+
+    bill.amountPaid=Number(bill.amountPaid)+amount;
+    bill.balance=Number(bill.total)-Number(bill.amountPaid);
+
+    const payment={
+        id:id("PAY"),
+        patientId:type==="lab"
+            ?getEncounter(bill.encounterId).patientId
+            :getEncounter(bill.encounterId).patientId,
+        encounterId:bill.encounterId,
+        billType:type,
+        billId,
+        amount,
+        method,
+        cashier:currentUser.name,
+        date:new Date().toISOString()
+    };
+
+    db.payments.push(payment);
+
+    if(bill.balance<=0){
+
+        bill.balance=0;
+
+        if(type==="lab"){
+            bill.status="LAB_PAID";
+
+            const e=getEncounter(bill.encounterId);
+            e.status="LAB_PAID";
+        }else{
+            bill.status="PHARMACY_PAID";
+
+            const e=getEncounter(bill.encounterId);
+            e.status="PHARMACY_PAID";
+        }
+    }else{
+        bill.status="PARTIALLY_PAID";
+    }
+
+    saveData();
+
+    logAction(
+        "PAYMENT",
+        `${type} payment of ${money(amount)} by ${method}`
+    );
+
+    closeModal();
+
+    toast("Payment recorded successfully.");
+
+    renderCashier();
+}
+
+/* ============================================================
+   PHARMACY
+   ============================================================ */
+
+function renderPharmacy(){
+
+    const prescriptions=db.prescriptions;
+
+    document.getElementById("content").innerHTML=`
+
+        <h1 class="page-title">Pharmacy</h1>
+
+        <div class="cards">
+
+            <div class="card stat-card">
+                <h3>Prescriptions</h3>
+                <div class="number">${prescriptions.length}</div>
+            </div>
+
+            <div class="card stat-card">
+                <h3>Awaiting Billing</h3>
+                <div class="number">
+                    ${prescriptions.filter(p=>p.status==="SENT_TO_PHARMACY").length}
+                </div>
+            </div>
+
+            <div class="card stat-card">
+                <h3>Paid</h3>
+                <div class="number">
+                    ${prescriptions.filter(p=>p.status==="PHARMACY_PAID").length}
+                </div>
+            </div>
+
+        </div>
+
+        <div class="panel">
+
+            <div class="table-wrap">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Patient</th>
+                            <th>Prescription</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                    ${prescriptions.map(rx=>{
+
+                        const e=getEncounter(rx.encounterId);
+                        const p=getPatient(e.patientId);
+
+                        const total=rx.items.reduce(
+                            (s,i)=>s+(Number(i.price)*Number(i.quantity)),0
+                        );
+
+                        return `
+                            <tr>
+
+                                <td>
+                                    ${escapeHTML(p.firstName+" "+p.lastName)}
+                                    <br>
+                                    <small>${escapeHTML(p.mrn)}</small>
+                                </td>
+
+                                <td>
+                                    ${rx.items.map(i=>
+                                        escapeHTML(i.drugName)
+                                    ).join(", ")}
+                                </td>
+
+                                <td>${money(total)}</td>
+
+                                <td>${statusBadge(rx.status)}</td>
+
+                                <td>
+                                    <button class="action-btn"
+                                        onclick="openPrescription('${rx.id}')">
+                                        Open
+                                    </button>
+                                </td>
+
+                            </tr>
+                        `;
+
+                    }).join("")}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+    `;
+}
+
+function openPrescription(rxId){
+
+    const rx=db.prescriptions.find(r=>r.id===rxId);
+
+    const e=getEncounter(rx.encounterId);
+    const p=getPatient(e.patientId);
+
+    let bill=db.bills.find(b=>b.prescriptionId===rx.id);
+
+    const total=rx.items.reduce(
+        (s,i)=>s+(Number(i.price)*Number(i.quantity)),0
+    );
+
+    document.getElementById("modalTitle").textContent="Prescription";
+
+    document.getElementById("modalBody").innerHTML=`
+
+        <div class="alert alert-info">
+
+            <strong>${escapeHTML(p.firstName+" "+p.lastName)}</strong>
+
+            <br>
+
+            MRN: ${escapeHTML(p.mrn)}
+
+        </div>
+
+        <div class="panel">
+
+            <h3>Prescription</h3>
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Drug</th>
+                        <th>Dosage</th>
+                        <th>Qty</th>
+                        <th>Price</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                ${rx.items.map(i=>`
+
+                    <tr>
+                        <td>${escapeHTML(i.drugName)}</td>
+                        <td>${escapeHTML(i.dosage)}</td>
+                        <td>${i.quantity}</td>
+                        <td>${money(i.price)}</td>
+                        <td>${money(i.price*i.quantity)}</td>
+                    </tr>
+
+                `).join("")}
+
+                </tbody>
+
+            </table>
+
+            <br>
+
+            <strong>Total: ${money(total)}</strong>
+
+        </div>
+
+        ${
+            !bill
+            ?
+            `<button class="primary-btn"
+                onclick="createPharmacyBill('${rx.id}')">
+                Create Pharmacy Bill
+            </button>`
+            :
+            `
+            <div class="panel">
+
+                <strong>Bill:</strong> ${money(bill.total)}
+
+                <br>
+
+                <strong>Paid:</strong> ${money(bill.amountPaid)}
+
+                <br>
+
+                <strong>Balance:</strong> ${money(bill.balance)}
+
+                <br><br>
+
+                ${statusBadge(bill.status)}
+
+            </div>
+
+            ${
+                bill.balance<=0
+                ?
+                `<button class="primary-btn"
+                    onclick="dispensePrescription('${rx.id}')">
+                    Dispense Drugs
+                </button>`
+                :
+                `<p>Awaiting cashier payment.</p>`
+            }
+            `
+        }
+
+    `;
+
+    showModal();
+}
+
+function createPharmacyBill(rxId){
+
+    const rx=db.prescriptions.find(r=>r.id===rxId);
+
+    const total=rx.items.reduce(
+        (s,i)=>s+(Number(i.price)*Number(i.quantity)),0
+    );
+
+    db.bills.push({
+        id:id("BILL"),
+        prescriptionId:rxId,
+        encounterId:rx.encounterId,
+        total,
+        amountPaid:0,
+        balance:total,
+        status:"PHARMACY_BILLED",
+        createdAt:new Date().toISOString()
+    });
+
+    rx.status="PHARMACY_BILLED";
+
+    const e=getEncounter(rx.encounterId);
+    e.status="PHARMACY_BILLED";
+
+    saveData();
+
+    logAction(
+        "PHARMACY_BILL",
+        `Pharmacy bill generated for ${getPatient(e.patientId).mrn}`
+    );
+
+    closeModal();
+
+    toast("Pharmacy bill created and sent to cashier.");
+
+    renderPharmacy();
+}
+
+function dispensePrescription(rxId){
+
+    const rx=db.prescriptions.find(r=>r.id===rxId);
+
+    const bill=db.bills.find(b=>b.prescriptionId===rxId);
+
+    if(!bill || bill.balance>0){
+        alert("Payment has not been fully cleared.");
+        return;
+    }
+
+    for(const item of rx.items){
+
+        const drug=db.drugs.find(d=>d.id===item.drugId);
+
+        if(!drug){
+            alert("Drug not found.");
+            return;
+        }
+
+        if(drug.stock<item.quantity){
+            alert(
+                `Insufficient stock for ${drug.name}. Available: ${drug.stock}`
+            );
+            return;
+        }
+
+        if(drug.expiry && new Date(drug.expiry)<new Date()){
+            alert(`${drug.name} has expired and cannot be dispensed.`);
+            return;
+        }
+    }
+
+    rx.items.forEach(item=>{
+
+        const drug=db.drugs.find(d=>d.id===item.drugId);
+
+        drug.stock-=Number(item.quantity);
+
+        db.dispensing.push({
+            id:id("DISP"),
+            prescriptionId:rx.id,
+            drugId:drug.id,
+            drugName:drug.name,
+            quantity:item.quantity,
+            pharmacist:currentUser.name,
+            date:new Date().toISOString()
+        });
+
+    });
+
+    rx.status="DRUGS_DISPENSED";
+
+    const e=getEncounter(rx.encounterId);
+
+    e.status="COMPLETED";
+    e.updatedAt=new Date().toISOString();
+
+    saveData();
+
+    logAction(
+        "DISPENSING",
+        `Drugs dispensed for ${getPatient(e.patientId).mrn}`
+    );
+
+    closeModal();
+
+    toast("Drugs dispensed. Encounter completed.");
+
+    renderPharmacy();
+}
+
+/* ============================================================
+   INVENTORY
+   ============================================================ */
+
+function renderInventory(){
+
+    document.getElementById("content").innerHTML=`
+
+        <h1 class="page-title">Drug Inventory</h1>
+
+        <div class="panel">
+
+            <div class="panel-header">
+                <h3>Current Stock</h3>
+            </div>
+
+            <div class="table-wrap">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Drug</th>
+                            <th>Strength</th>
+                            <th>Form</th>
+                            <th>Price</th>
+                            <th>Stock</th>
+                            <th>Reorder Level</th>
+                            <th>Expiry</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                    ${db.drugs.map(d=>{
+
+                        const low=d.stock<=d.reorder;
+                        const expired=d.expiry && new Date(d.expiry)<new Date();
+
+                        return `
+                        <tr>
+
+                            <td>${escapeHTML(d.name)}</td>
+
+                            <td>${escapeHTML(d.strength)}</td>
+
+                            <td>${escapeHTML(d.form)}</td>
+
+                            <td>${money(d.price)}</td>
+
+                            <td>
+                                <strong style="${low?'color:#dc3545':''}">
+                                    ${d.stock}
+                                </strong>
+                            </td>
+
+                            <td>${d.reorder}</td>
+
+                            <td>
+                                ${escapeHTML(d.expiry)}
+                                ${expired?" ⚠️ EXPIRED":""}
+                            </td>
+
+                        </tr>
+                        `;
+
+                    }).join("")}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+        <div class="panel">
+
+            <h3>Low Stock</h3>
+
+            ${
+                db.drugs.filter(d=>d.stock<=d.reorder).length
+                ?
+                `<ul>
+                    ${db.drugs.filter(d=>d.stock<=d.reorder)
+                    .map(d=>`
+                        <li>
+                            <strong>${escapeHTML(d.name)}</strong>
+                            — ${d.stock} remaining
+                        </li>
+                    `).join("")}
+                </ul>`
+                :
+                "<p>No low-stock drugs.</p>"
+            }
+
+        </div>
+    `;
+}
+
+/* ============================================================
+   REPORTS
+   ============================================================ */
+
+function renderReports(){
+
+    const payments=db.payments;
+
+    const total=payments.reduce((s,p)=>s+Number(p.amount),0);
+
+    const cash=payments
+        .filter(p=>p.method==="Cash")
+        .reduce((s,p)=>s+Number(p.amount),0);
+
+    const transfer=payments
+        .filter(p=>p.method==="Transfer")
+        .reduce((s,p)=>s+Number(p.amount),0);
+
+    document.getElementById("content").innerHTML=`
+
+        <h1 class="page-title">Reports</h1>
+
+        <div class="cards">
+
+            <div class="card stat-card">
+                <h3>Total Revenue</h3>
+                <div class="number">${money(total)}</div>
+            </div>
+
+            <div class="card stat-card">
+                <h3>Cash</h3>
+                <div class="number">${money(cash)}</div>
+            </div>
+
+            <div class="card stat-card">
+                <h3>Transfer</h3>
+                <div class="number">${money(transfer)}</div>
+            </div>
+
+            <div class="card stat-card">
+                <h3>Patients</h3>
+                <div class="number">${db.patients.length}</div>
+            </div>
+
+        </div>
+
+        <div class="panel">
+
+            <div class="panel-header">
+
+                <h3>Payment Transactions</h3>
+
+                <button class="secondary-btn"
+                    onclick="printPayments()">
+                    Print Report
+                </button>
+
+            </div>
+
+            <div class="table-wrap">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Patient</th>
+                            <th>Type</th>
+                            <th>Method</th>
+                            <th>Amount</th>
+                            <th>Cashier</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                    ${payments.slice().reverse().map(p=>{
+
+                        const patient=getPatient(p.patientId);
+
+                        return `
+                        <tr>
+                            <td>${new Date(p.date).toLocaleString("en-NG")}</td>
+                            <td>${escapeHTML(patient?.firstName+" "+patient?.lastName)}</td>
+                            <td>${escapeHTML(p.billType)}</td>
+                            <td>${escapeHTML(p.method)}</td>
+                            <td>${money(p.amount)}</td>
+                            <td>${escapeHTML(p.cashier)}</td>
+                        </tr>
+                        `;
+
+                    }).join("")}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+    `;
+}
+
+function printPayments(){
+
+    const payments=db.payments;
+
+    const html=`
+        <html>
+        <head>
+            <title>IRE Primary Healthcare Payment Report</title>
+            <style>
+                body{font-family:Arial;padding:30px}
+                table{width:100%;border-collapse:collapse}
+                th,td{border:1px solid #ccc;padding:8px;text-align:left}
+            </style>
+        </head>
+        <body>
+            <h1>IRE PRIMARY HEALTHCARE</h1>
+            <h2>Payment Report</h2>
+            <p>${new Date().toLocaleString("en-NG")}</p>
+            <table>
+                <tr>
+                    <th>Date</th>
+                    <th>Patient</th>
+                    <th>Type</th>
+                    <th>Method</th>
+                    <th>Amount</th>
+                </tr>
+
+                ${payments.map(p=>{
+                    const patient=getPatient(p.patientId);
+
+                    return `
+                    <tr>
+                        <td>${new Date(p.date).toLocaleString("en-NG")}</td>
+                        <td>${escapeHTML(patient?.firstName+" "+patient?.lastName)}</td>
+                        <td>${escapeHTML(p.billType)}</td>
+                        <td>${escapeHTML(p.method)}</td>
+                        <td>${money(p.amount)}</td>
+                    </tr>
+                    `;
+                }).join("")}
+
+            </table>
+        </body>
+        </html>
+    `;
+
+    const win=window.open("","_blank");
+    win.document.write(html);
+    win.document.close();
+    win.print();
+}
+
+/* ============================================================
+   AUDIT
+   ============================================================ */
+
+function renderAudit(){
+
+    document.getElementById("content").innerHTML=`
+
+        <h1 class="page-title">Audit Log</h1>
+
+        <div class="panel">
+
+            <div class="table-wrap">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Date/Time</th>
+                            <th>User</th>
+                            <th>Role</th>
+                            <th>Action</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                    ${db.audit.slice().reverse().map(a=>`
+
+                        <tr>
+                            <td>${escapeHTML(a.timestamp)}</td>
+                            <td>${escapeHTML(a.user)}</td>
+                            <td>${escapeHTML(roleName(a.role))}</td>
+                            <td>${escapeHTML(a.action)}</td>
+                            <td>${escapeHTML(a.description)}</td>
+                        </tr>
+
+                    `).join("")}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+    `;
+}
+
+/* ============================================================
+   SETTINGS
+   ============================================================ */
+
+function renderSettings(){
+
+    document.getElementById("content").innerHTML=`
+
+        <h1 class="page-title">System Settings</h1>
+
+        <div class="panel">
+
+            <h3>Facility</h3>
+
+            <div class="form-group">
+
+                <label>Facility Name</label>
+
+                <input id="facilityName"
+                    value="IRE PRIMARY HEALTHCARE">
+
+            </div>
+
+            <div class="form-group">
+
+                <label>Address</label>
+
+                <textarea id="facilityAddress"></textarea>
+
+            </div>
+
+            <button class="primary-btn"
+                onclick="saveSettings()">
+                Save Settings
+            </button>
+
+        </div>
+
+        <div class="panel">
+
+            <h3>Data Management</h3>
+
+            <p>
+                The current prototype stores information in this browser.
+                Export a backup before clearing data.
+            </p>
+
+            <div class="form-actions">
+
+                <button class="secondary-btn"
+                    onclick="exportData()">
+                    Export Data
+                </button>
+
+                <button class="danger-btn"
+                    onclick="clearDemoData()">
+                    Clear All Prototype Data
+                </button>
+
+            </div>
+
+        </div>
+    `;
+}
+
+function saveSettings(){
+    toast("Settings saved in this prototype.");
+}
+
+function exportData(){
+
+    const blob=new Blob(
+        [JSON.stringify(db,null,2)],
+        {type:"application/json"}
+    );
+
+    const url=URL.createObjectURL(blob);
+
+    const a=document.createElement("a");
+
+    a.href=url;
+    a.download="ire-phc-emr-backup-"+today()+".json";
+
+    a.click();
+
+    URL.revokeObjectURL(url);
+}
+
+function clearDemoData(){
+
+    if(!confirm(
+        "This will delete ALL prototype data stored in this browser. Continue?"
+    ))return;
+
+    localStorage.removeItem(STORAGE_KEY);
+
+    db=loadData();
+
+    toast("Prototype data cleared.");
+
+    navigate("dashboard");
+}
+
+/* ============================================================
+   MODALS
+   ============================================================ */
+
+function showModal(){
+    document.getElementById("modal").classList.add("show");
+}
+
+function closeModal(){
+    document.getElementById("modal").classList.remove("show");
+}
+
+document.getElementById("modal").addEventListener("click",function(e){
+    if(e.target===this)closeModal();
+});
+
+/* ============================================================
+   START APPLICATION
+   ============================================================ */
+
+checkSession();
+
+</script>
 
 </body>
 </html>
